@@ -1,14 +1,17 @@
 "use strict";
 const {MongoClient}=require("mongodb");
 const {validMaxBiome}=require("./Biomes");
-const toggles=["AutoEggs","AutoTreadmill","AutoSell","AutoFuse","AutoOpen","AutoPlace","AutoPapillon","AutoIndex"];
+const toggles=["AutoEggs","AutoSell","AutoFuse","AutoOpen","AutoPlace","AutoPapillon","AutoIndex"];
 const ranges=["AutoEggs","AutoSell","AutoFuse","AutoOpen","AutoPlace"];
 function validateSettings(input){
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Invalid client settings");
  const result={};
- const idleMode=input.IdleMode??"Treadmill";
- if(!["Treadmill","Fishing"].includes(idleMode))throw Error("Invalid idle mode");
+ const requestedIdle=input.IdleMode??(input.AutoTreadmill===false?"None":"Treadmill");
+ const idleMode=requestedIdle==="Fishing"?"AlienLagoon":requestedIdle==="Tundra"?"DragonWorld":requestedIdle;
+ if(!["None","Treadmill","AlienLagoon","DragonWorld"].includes(idleMode))throw Error("Invalid idle mode");
+ if(input.AutoTreadmill!==undefined&&typeof input.AutoTreadmill!=="boolean")throw Error("Invalid AutoTreadmill");
  result.IdleMode=idleMode;
+ result.AutoTreadmill=idleMode==="Treadmill";
  const maximum=input.AutoEggsMaxBiome===undefined?"All":input.AutoEggsMaxBiome;
  if(!validMaxBiome(maximum))throw Error("Invalid maximum biome");
  result.AutoEggsMaxBiome=maximum;

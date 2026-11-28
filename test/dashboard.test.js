@@ -287,3 +287,14 @@ test('Admin cash upgrade settings are independent and preserve the butterfly tog
  find('Enregistrer').onclick();const options=h.sent.at(-1).options;assert.equal(options.AutoPlotUpgrade,true);assert.equal(options.AutoTreadmillUpgrade,true);assert.equal(options.AutoTreadmill,false);assert.equal(options.AutoPapillon,true);
 });
 
+test('Admin idle activity replaces Auto Treadmill with the Dragon World selector',()=>{
+ const h=harness(),root=h.document.getElementById('admin-cards'),find=n=>root.querySelectorAll('button').find(b=>b.textContent===n);
+ h.emit({type:'admin.state',username:'MagixSafe',entry:{userId:'42',connected:true,settingsSessionId:'s',settingsRevision:1,options:{AutoTreadmill:true,IdleMode:'Treadmill'}}});
+ h.emit({type:'admin.inventory.state',connected:true,inventory:{sessionId:'i',revision:1,receivedAt:Date.now(),stats:{},animals:[],eggs:[]}});find('Paramètres').onclick();
+ assert.equal(root.querySelectorAll('input').some(n=>n.dataset.setting==='AutoTreadmill'),false);
+ const idle=root.querySelectorAll('select').find(n=>n.dataset.setting==='IdleMode');assert.equal(idle.value,'Treadmill');
+ assert.deepEqual(idle.children.map(n=>n.value),['None','Treadmill','AlienLagoon','DragonWorld']);
+ idle.value='DragonWorld';idle.onchange();find('Enregistrer').onclick();
+ const saved=h.sent.at(-1).options;assert.equal(saved.IdleMode,'DragonWorld');assert.equal(saved.AutoTreadmill,false);
+});
+

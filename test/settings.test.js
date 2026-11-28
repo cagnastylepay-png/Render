@@ -16,6 +16,17 @@ test("Tundra automation defaults on and preserves an explicit off value",()=>{
  assert.throws(()=>validateSettings({...options,AutoTundra:"yes"}),/Invalid AutoTundra/);
 });
 
+test("idle activity accepts the four modes and migrates legacy values",()=>{
+ for(const mode of ["None","Treadmill","AlienLagoon","DragonWorld"]){
+  const value=validateSettings({...options,IdleMode:mode});assert.equal(value.IdleMode,mode);assert.equal(value.AutoTreadmill,mode==="Treadmill");
+ }
+ assert.equal(validateSettings({...options,IdleMode:"Fishing"}).IdleMode,"AlienLagoon");
+ assert.equal(validateSettings({...options,IdleMode:"Tundra"}).IdleMode,"DragonWorld");
+ assert.equal(validateSettings({...options,AutoTreadmill:false}).IdleMode,"None");
+ assert.throws(()=>validateSettings({...options,IdleMode:"Moon"}),/Invalid idle mode/);
+ assert.throws(()=>validateSettings({...options,AutoTreadmill:"yes"}),/Invalid AutoTreadmill/);
+});
+
 test('AutoMutations defaults off and accepts independent minimums and bounded integer attempt limits',()=>{
  assert.equal(validateSettings(options).AutoMutations,false);
  const custom={...options,AutoMutations:true,MutationBossEnabled:true,MutationBossMin:8e9,MutationBossAttempts:12};

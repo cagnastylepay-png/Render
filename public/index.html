@@ -203,9 +203,11 @@ function renderAdminSettings(){
  const row=adminEntries[0],signature=JSON.stringify([row?.settingsSessionId,row?.options]);
  if(!row?.options)return el("p","En attente des paramètres transmis par Admin.lua.","empty");
  if(!settingsForm||!settingsDirty&&signature!==settingsBase){
-  settingsBase=signature;settingsDraft={GroupMode:true,AutoTurkeyRampage:true,AutoTundra:true,AutoCosmicEclipse:false,AutoPlotUpgrade:false,AutoTreadmillUpgrade:false,AutoHelp:false,AutoHelpMin:2e9,HelpFavorites:"",AutoSellAnimals:false,AutoSellAnimalsMin:0,AutoSellAnimalsMax:2e9,...row.options};settingsDirty=false;settingsForm=el("div",null,"admin-settings");
+  settingsBase=signature;settingsDraft={GroupMode:true,AutoTurkeyRampage:true,AutoTundra:true,AutoCosmicEclipse:false,AutoPlotUpgrade:false,AutoTreadmillUpgrade:false,AutoHelp:false,AutoHelpMin:2e9,HelpFavorites:"",AutoSellAnimals:false,AutoSellAnimalsMin:0,AutoSellAnimalsMax:2e9,...row.options};
+  settingsDraft.IdleMode=settingsDraft.IdleMode==="Fishing"?"AlienLagoon":settingsDraft.IdleMode==="Tundra"?"DragonWorld":settingsDraft.IdleMode??(settingsDraft.AutoTreadmill===false?"None":"Treadmill");settingsDraft.AutoTreadmill=settingsDraft.IdleMode==="Treadmill";
+  settingsDirty=false;settingsForm=el("div",null,"admin-settings");
   const switches=[
-   ["AutoEggs","Auto Eggs"],["AutoTreadmill","Auto Treadmill"],["AutoPapillon","Auto Butterflies"],
+   ["AutoEggs","Auto Eggs"],["AutoPapillon","Auto Butterflies"],
    ["AutoSkyfall","Auto Skyfall"],["AutoStormGlass","Auto Stormglass"],["AutoSlickRick","Auto Slick Rick"],["AutoTundra","Auto Toundra"],["AutoTurkeyRampage","Auto Turkey Rampage"],
    ["GroupMode","Group Mode"],["AutoStormRush","Auto Storm Rush"],["AutoCosmicEclipse","Auto Cosmic Eclipse"],
    ["AutoSell","Auto Sell Eggs"],["AutoSellAnimals","Auto Sell Animals"],["AutoFuse","Auto Fuse"],
@@ -220,6 +222,13 @@ function renderAdminSettings(){
    toggle.onchange=()=>{settingsDraft[key]=toggle.checked;settingsDirty=true;};
    label.append(toggle);
    settingsForm.append(label);
+   if(key==="AutoEggs"){
+    const idleLabel=el("label","Idle activity","toolbar"),idle=el("select");
+    for(const [value,text]of [["None","None"],["Treadmill","Treadmill"],["AlienLagoon","Alien Lagoon"],["DragonWorld","Dragon World"]]){const option=el("option",text);option.value=value;idle.append(option);}
+    idle.value=settingsDraft.IdleMode;idle.dataset.setting="IdleMode";
+    idle.onchange=()=>{settingsDraft.IdleMode=idle.value;settingsDraft.AutoTreadmill=idle.value==="Treadmill";settingsDirty=true;};
+    idleLabel.append(idle);settingsForm.append(idleLabel);
+   }
   }
   const save=el("button","Enregistrer"),reset=el("button","Recharger les valeurs du jeu");
  save.dataset.saveSettings="";
@@ -231,7 +240,7 @@ function renderAdminSettings(){
   };
   reset.onclick=()=>{settingsDirty=false;settingsForm=null;renderAdmin();};settingsForm.append(save,reset);
  }
- settingsForm.querySelector("[data-save-settings]").disabled=!adminCanConfigure();
+ const saveButton=[...settingsForm.querySelectorAll("button")].find(button=>button.dataset.saveSettings!==undefined);if(saveButton)saveButton.disabled=!adminCanConfigure();
  return settingsForm;
 }
 function adminItemCard(item,kind){
