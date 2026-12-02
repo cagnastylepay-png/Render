@@ -7,11 +7,13 @@ const { mountAutoSAE } = require("./src");
 const {createNotifications}=require("./src/Notifications");
 const { createDashboardAuth } = require("./src/DashboardAuth");
 const {createAnimalThumbnails}=require('./src/assets/AnimalThumbnails');
+const { createSeaApiDocs } = require("./src/sea/SeaApiDocs");
 
 function createServer(options = {}) {
   const dashboardAuth = options.dashboardAuth === false ? null : createDashboardAuth(options.dashboardAuth);
   const notifications=createNotifications(dashboardAuth);
   const animalImages=createAnimalThumbnails(options.animalImages);
+  const seaApiDocs = createSeaApiDocs(options.seaApiDocs);
   const server = http.createServer((req, res) => {
     const route = (req.url || "/").split("?")[0];
     if (route === "/health" && (req.method === "GET" || req.method === "HEAD")) {
@@ -25,6 +27,7 @@ function createServer(options = {}) {
       fs.createReadStream(path.join(__dirname,"public","notifications-worker.js")).pipe(res);
       return;
     }
+    if (seaApiDocs.handle(req, res)) return;
     if (dashboardAuth && dashboardAuth.handle(req, res)) return;
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405, { Allow: "GET, HEAD" }); res.end(); return;

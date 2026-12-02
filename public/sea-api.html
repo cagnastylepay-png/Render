@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Référence des contrôleurs et remotes de Steal an Egg.">
+  <title>SEA API — Référence des contrôleurs</title>
+  <link rel="stylesheet" href="/api/sea/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/api/sea"><span class="brand-mark">M4</span><span>SEA API</span></a>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Rechercher un contrôleur, membre ou remote…" autocomplete="off"><kbd>/</kbd></label>
+    <a class="dashboard-link" href="/">Tableau de bord</a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <strong>Référence</strong>
+        <span id="version-label">Chargement…</span>
+      </div>
+      <nav class="tabs" aria-label="Type de référence">
+        <button class="tab active" data-view="controllers">Contrôleurs <span id="controller-count">0</span></button>
+        <button class="tab" data-view="remotes">Remotes <span id="remote-count">0</span></button>
+      </nav>
+      <div id="navigation" class="navigation" aria-live="polite"></div>
+    </aside>
+    <main id="content" class="content">
+      <section class="hero loading"><p class="eyebrow">SEA API</p><h1>Analyse des Studio en cours…</h1><p>Construction de la référence des contrôleurs.</p></section>
+    </main>
+    <aside id="toc" class="toc" aria-label="Sur cette page"></aside>
+  </div>
+  <script src="/api/sea/app.js" defer></script>
+</body>
+</html>
