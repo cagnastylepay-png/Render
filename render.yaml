@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ljrpc-relay
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: SECRET_MDP
+        sync: false
+      - key: RELAY_PLAYER_TOKEN
+        sync: false
+      - key: RELAY_CONTROLLER_TOKEN
+        sync: false
+
