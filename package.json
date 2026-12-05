@@ -1,19 +1,20 @@
 {
-  "name": "m4gix-ws",
-  "version": "0.3.0",
+  "name": "ljrpc-render-relay",
+  "version": "2.0.0",
   "private": true,
-  "description": "AutoSAE live egg cards player presence and history",
-  "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js && node --check src/DashboardAuth.js && node --check src/index.js && node --check src/ws/EggGateway.js && node --check src/store/EggStore.js && node --check src/store/PlayerStore.js && node --check src/store/EggHistory.js && node --check src/assets/EggImages.js && node --check src/store/MongoHistory.js && node --check src/sea/SeaApiDocs.js && node --check public/sea-api.js && node --check scripts/generate-sea-api-catalog.mjs",
-    "test": "node --test test/*.test.js"
-  },
+  "description": "Secure multi-player LJRPC relay and administration dashboard",
+  "main": "server.js",
+  "type": "commonjs",
   "engines": {
     "node": ">=22"
   },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check src/AdminAuth.js && node --check src/Relay.js && node --check public/admin.js",
+    "test": "node --test test/relay.test.js test/server.test.js"
+  },
   "dependencies": {
-    "mongodb": "^6.22.0",
-    "ws": "^8.13.0"
+    "ws": "^8.18.3"
   }
 }
 
