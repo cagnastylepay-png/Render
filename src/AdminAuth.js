@@ -84,12 +84,12 @@ function createAdminAuth({ password = process.env.SECRET_MDP || "", now = Date.n
       "Content-Security-Policy": `default-src 'none'; style-src 'nonce-${nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`
     }));
     const safeMessage = String(message).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
-    res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LJRPC - Connexion</title><style nonce="${nonce}">:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070a12;color:#f5f7ff;font:16px system-ui}.card{width:min(92vw,390px);padding:32px;border:1px solid #27304a;border-radius:20px;background:#101522;box-shadow:0 24px 80px #0008}h1{margin:0 0 8px}p{color:#9eabc7}label{display:block;margin-top:24px}input,button{width:100%;margin-top:8px;padding:13px;border-radius:10px;border:1px solid #394563;font:inherit}input{background:#090d17;color:white}button{background:#7c5cff;color:white;font-weight:700;cursor:pointer}.message{min-height:1.5em;color:#ffadad}</style></head><body><main class="card"><h1>LJRPC</h1><p>Administration priv�e du relais.</p><form method="post" action="/admin/login"><label for="password">Mot de passe</label><input id="password" name="password" type="password" maxlength="1024" autocomplete="current-password" required><button type="submit">Se connecter</button></form><p class="message" role="status">${safeMessage}</p></main></body></html>`);
+    res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LJRPC — Connexion</title><style nonce="${nonce}">:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070a12;color:#f5f7ff;font:16px system-ui}.card{width:min(92vw,390px);padding:32px;border:1px solid #27304a;border-radius:20px;background:#101522;box-shadow:0 24px 80px #0008}h1{margin:0 0 8px}p{color:#9eabc7}label{display:block;margin-top:24px}input,button{width:100%;margin-top:8px;padding:13px;border-radius:10px;border:1px solid #394563;font:inherit}input{background:#090d17;color:white}button{background:#7c5cff;color:white;font-weight:700;cursor:pointer}.message{min-height:1.5em;color:#ffadad}</style></head><body><main class="card"><h1>LJRPC</h1><p>Administration privée du relais.</p><form method="post" action="/admin/login"><label for="password">Mot de passe</label><input id="password" name="password" type="password" maxlength="1024" autocomplete="current-password" required><button type="submit">Se connecter</button></form><p class="message" role="status">${safeMessage}</p></main></body></html>`);
   }
 
   function handleLogin(req, res) {
     if (!sameOrigin(req) || !/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers["content-type"] || "")) {
-      renderLogin(res, 403, "Requ�te refus�e.");
+      renderLogin(res, 403, "Requête refusée.");
       req.resume();
       return;
     }
@@ -99,7 +99,7 @@ function createAdminAuth({ password = process.env.SECRET_MDP || "", now = Date.n
     const record = attempts.get(key) || { count: 0, resetAt: current + 60_000 };
     if (record.count >= MAX_ATTEMPTS || (!attempts.has(key) && attempts.size >= 10_000)) {
       res.setHeader("Retry-After", "60");
-      renderLogin(res, 429, "Trop de tentatives. R�essaie dans une minute.");
+      renderLogin(res, 429, "Trop de tentatives. Réessaie dans une minute.");
       req.resume();
       return;
     }
@@ -119,7 +119,7 @@ function createAdminAuth({ password = process.env.SECRET_MDP || "", now = Date.n
     });
     req.on("end", () => {
       if (rejected) {
-        renderLogin(res, 413, "Requ�te trop longue.");
+        renderLogin(res, 413, "Requête trop longue.");
         return;
       }
       const supplied = new URLSearchParams(body).get("password") || "";
@@ -142,7 +142,7 @@ function createAdminAuth({ password = process.env.SECRET_MDP || "", now = Date.n
     const route = new URL(req.url || "/", "http://local").pathname;
     if (!route.startsWith("/admin")) return false;
     if (!password) {
-      renderLogin(res, 503, "SECRET_MDP doit �tre configur� sur Render.");
+      renderLogin(res, 503, "SECRET_MDP doit être configuré sur Render.");
       return true;
     }
     if (route === "/admin/login" && req.method === "POST") {
@@ -151,7 +151,7 @@ function createAdminAuth({ password = process.env.SECRET_MDP || "", now = Date.n
     }
     if (route === "/admin/logout" && req.method === "POST") {
       if (!authenticated(req) || !sameOrigin(req)) {
-        renderLogin(res, 403, "Requ�te refus�e.");
+        renderLogin(res, 403, "Requête refusée.");
         return true;
       }
       res.writeHead(303, securityHeaders({
@@ -172,4 +172,3 @@ function createAdminAuth({ password = process.env.SECRET_MDP || "", now = Date.n
 }
 
 module.exports = { createAdminAuth, securityHeaders };
-
