@@ -55,10 +55,9 @@ test("admin WebSocket rejects anonymous clients and streams state to an authenti
   const anonymous = new WebSocket(origin.replace("http", "ws") + "/admin/ws", { headers: { Origin: origin } });
   anonymous.on("error", () => {});
   const [, deniedResponse] = await once(anonymous, "unexpected-response");
+  const deniedEnded = once(deniedResponse, "end");
   deniedResponse.resume();
-  const deniedClosed = once(anonymous, "close");
-  anonymous.terminate();
-  await deniedClosed;
+  await deniedEnded;
 
   const login = await fetch(origin + "/admin/login", {
     method: "POST", redirect: "manual",
