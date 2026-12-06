@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LJRPC - Administration</title>
+  <title>LJRPC — Administration</title>
   <link rel="stylesheet" href="/admin/admin.css">
   <script src="/admin/admin.js" defer></script>
 </head>
@@ -14,8 +14,8 @@
       <h1>Administration</h1>
     </div>
     <div class="top-actions">
-      <span id="live-status" class="live offline"><i></i>Connexion.</span>
-      <form method="post" action="/admin/logout"><button class="ghost" type="submit">D�connexion</button></form>
+      <span id="live-status" class="live offline"><i></i>Connexion…</span>
+      <form method="post" action="/admin/logout"><button class="ghost" type="submit">Déconnexion</button></form>
     </div>
   </header>
 
@@ -31,35 +31,34 @@
 
     <section id="players-panel" class="panel active" aria-labelledby="Players">
       <div class="section-heading">
-        <div><h2>Scripts Lua connect�s</h2><p>Une carte appara�t d�s qu'un loader s'authentifie aupr�s du relais.</p></div>
-        <span id="updated-at" class="muted">-</span>
+        <div><h2>Scripts Lua connectés</h2><p>Une carte apparaît dès qu’un loader s’authentifie auprès du relais.</p></div>
+        <span id="updated-at" class="muted">—</span>
       </div>
       <div id="players-grid" class="cards"></div>
       <div id="players-empty" class="empty">
         <div class="empty-icon">{ }</div>
-        <h3>Aucun script Lua connect�</h3>
-        <p>Les nouvelles sessions appara�tront ici automatiquement.</p>
+        <h3>Aucun script Lua connecté</h3>
+        <p>Les nouvelles sessions apparaîtront ici automatiquement.</p>
       </div>
     </section>
 
     <section id="controller-panel" class="panel" aria-labelledby="Admin C#" hidden>
-      <div class="section-heading"><div><h2>Programme C#</h2><p>�tat du client d'administration connect� au relais.</p></div></div>
+      <div class="section-heading"><div><h2>Programme C#</h2><p>État du client d’administration connecté au relais.</p></div></div>
       <article id="controller-card" class="controller-card offline-card">
         <div class="controller-head">
           <div class="app-icon">C#</div>
-          <div><p class="eyebrow">CONTR�LEUR</p><h3 id="controller-name">D�connect�</h3></div>
+          <div><p class="eyebrow">CONTRÔLEUR</p><h3 id="controller-name">Déconnecté</h3></div>
           <span id="controller-status" class="badge offline">Hors ligne</span>
         </div>
         <dl class="details">
-          <div><dt>Version</dt><dd id="controller-version">-</dd></div>
-          <div><dt>Machine</dt><dd id="controller-machine">-</dd></div>
-          <div><dt>Connect� depuis</dt><dd id="controller-since">-</dd></div>
-          <div><dt>Derni�re activit�</dt><dd id="controller-seen">-</dd></div>
-          <div><dt>Requ�tes en attente</dt><dd id="pending-count">0</dd></div>
+          <div><dt>Version</dt><dd id="controller-version">—</dd></div>
+          <div><dt>Machine</dt><dd id="controller-machine">—</dd></div>
+          <div><dt>Connecté depuis</dt><dd id="controller-since">—</dd></div>
+          <div><dt>Dernière activité</dt><dd id="controller-seen">—</dd></div>
+          <div><dt>Requêtes en attente</dt><dd id="pending-count">0</dd></div>
         </dl>
       </article>
     </section>
   </main>
 </body>
 </html>
-
