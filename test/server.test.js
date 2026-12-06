@@ -17,8 +17,12 @@ async function fixture(t) {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = `http://127.0.0.1:${server.address().port}`;
-  t.after(() => new Promise(resolve => server.close(resolve)));
-  return { origin };
+  const sockets = [];
+  t.after(async () => {
+    for (const ws of sockets) ws.terminate();
+    await new Promise(resolve => server.close(resolve));
+  });
+  return { origin, sockets };
 }
 
 test("health is public while /admin requires a signed session", async t => {
@@ -47,10 +51,11 @@ test("health is public while /admin requires a signed session", async t => {
 });
 
 test("admin WebSocket rejects anonymous clients and streams state to an authenticated browser", async t => {
-  const { origin } = await fixture(t);
+  const { origin, sockets } = await fixture(t);
   const anonymous = new WebSocket(origin.replace("http", "ws") + "/admin/ws", { headers: { Origin: origin } });
-  const [error] = await once(anonymous, "unexpected-response");
-  void error;
+  sockets.push(anonymous);
+  const [, deniedResponse] = await once(anonymous, "unexpected-response");
+  deniedResponse.resume();
 
   const login = await fetch(origin + "/admin/login", {
     method: "POST", redirect: "manual",
@@ -59,9 +64,10 @@ test("admin WebSocket rejects anonymous clients and streams state to an authenti
   });
   const cookie = login.headers.get("set-cookie").split(";")[0];
   const admin = new WebSocket(origin.replace("http", "ws") + "/admin/ws", { headers: { Origin: origin, Cookie: cookie } });
-  t.after(() => admin.terminate());
+  sockets.push(admin);
+  const firstMessage = once(admin, "message");
   await once(admin, "open");
-  const [data] = await once(admin, "message");
+  const [data] = await firstMessage;
   const state = JSON.parse(data.toString());
   assert.equal(state.type, "relay.state");
   assert.deepEqual(state.players, []);
