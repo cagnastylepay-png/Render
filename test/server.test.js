@@ -53,9 +53,12 @@ test("health is public while /admin requires a signed session", async t => {
 test("admin WebSocket rejects anonymous clients and streams state to an authenticated browser", async t => {
   const { origin, sockets } = await fixture(t);
   const anonymous = new WebSocket(origin.replace("http", "ws") + "/admin/ws", { headers: { Origin: origin } });
-  sockets.push(anonymous);
+  anonymous.on("error", () => {});
   const [, deniedResponse] = await once(anonymous, "unexpected-response");
   deniedResponse.resume();
+  const deniedClosed = once(anonymous, "close");
+  anonymous.terminate();
+  await deniedClosed;
 
   const login = await fetch(origin + "/admin/login", {
     method: "POST", redirect: "manual",
