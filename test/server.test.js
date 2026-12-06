@@ -29,7 +29,7 @@ test("health is public while /admin requires a signed session", async t => {
 
   const anonymous = await fetch(origin + "/admin");
   assert.equal(anonymous.status, 200);
-  assert.match(await anonymous.text(), /Administration priv�e du relais/);
+  assert.match(await anonymous.text(), /Administration privée du relais/);
 
   const login = await fetch(origin + "/admin/login", {
     method: "POST",
@@ -43,7 +43,7 @@ test("health is public while /admin requires a signed session", async t => {
 
   const dashboard = await fetch(origin + "/admin", { headers: { Cookie: cookie } });
   assert.equal(dashboard.status, 200);
-  assert.match(await dashboard.text(), /Scripts Lua connect�s/);
+  assert.match(await dashboard.text(), /Scripts Lua connectés/);
 });
 
 test("admin WebSocket rejects anonymous clients and streams state to an authenticated browser", async t => {
@@ -73,4 +73,3 @@ test("startup fails closed when relay tokens are unsafe", () => {
     relay: { playerToken: "short", controllerToken: "also-short" }
   }), /at least 32 characters/);
 });
-
