@@ -31,9 +31,9 @@ function parsePlayerMetadata(message, previous = {}) {
     username: text(player.username, 80, previous.username || "Joueur inconnu"),
     displayName: text(player.displayName, 80, previous.displayName),
     userId: text(player.userId, 32, previous.userId),
+    gameId: text(player.gameId, 32, previous.gameId),
     placeId: text(player.placeId, 32, previous.placeId),
     jobId: text(player.jobId, 100, previous.jobId),
-    executor: text(player.executor, 60, previous.executor),
     scriptVersion: text(player.scriptVersion, 40, previous.scriptVersion)
   };
 }
@@ -336,4 +336,3 @@ function createRelay({
 }
 
 module.exports = { ADMIN_WS_PATH, RELAY_PATH, createRelay };
-

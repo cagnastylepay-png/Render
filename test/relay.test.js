@@ -40,11 +40,11 @@ test("multiple Lua players are listed and controller RPC is routed to its target
   const { connect, server } = await fixture(t);
   const playerA = await connect({
     role: "player", token: PLAYER_TOKEN, clientId: "lua-a",
-    player: { username: "Alpha", userId: "1", executor: "Solara", scriptVersion: "2.0" }
+    player: { username: "Alpha", userId: "1", gameId: "10", placeId: "100", jobId: "server-a", scriptVersion: "2.0" }
   });
   const playerB = await connect({
     role: "player", token: PLAYER_TOKEN, clientId: "lua-b",
-    player: { username: "Beta", userId: "2", executor: "Solara", scriptVersion: "2.0" }
+    player: { username: "Beta", userId: "2", gameId: "10", placeId: "100", jobId: "server-b", scriptVersion: "2.0" }
   });
   const controller = await connect({
     role: "controller", token: CONTROLLER_TOKEN,
@@ -90,4 +90,3 @@ test("invalid relay credentials are rejected", async t => {
   const [code] = await once(ws, "close");
   assert.equal(code, 4403);
 });
-

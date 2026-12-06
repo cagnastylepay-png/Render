@@ -51,8 +51,9 @@ function playerCard(player) {
   const details = node("div", "meta");
   details.append(
     meta("User ID", player.userId),
-    meta("Executor", player.executor),
+    meta("Game ID", player.gameId),
     meta("Place ID", player.placeId),
+    meta("Server", player.jobId),
     meta("Version du script", player.scriptVersion),
     meta("Session", player.clientId, player.clientId),
     meta("Requêtes", player.requests ?? 0),
