@@ -1,33 +1,33 @@
 # LJRPC Render Relay
 
-Relais WebSocket multi-joueurs pour LJRPC avec un tableau de bord priv� sur `/admin`.
+Relais WebSocket multi-joueurs pour LJRPC avec un tableau de bord privé sur `/admin`.
 
 ## Architecture
 
 - `GET /health` : sonde publique minimale pour Render.
-- `GET /admin` : tableau de bord prot�g� par `SECRET_MDP`.
-- `WS /admin/ws` : �tat temps r�el, accessible uniquement avec une session `/admin` valide et une origine identique.
-- `WS /relay/ws` : point d'entr�e des scripts Lua (`player`) et du programme C# (`controller`).
+- `GET /admin` : tableau de bord protégé par `SECRET_MDP`.
+- `WS /admin/ws` : état temps réel, accessible uniquement avec une session `/admin` valide et une origine identique.
+- `WS /relay/ws` : point d’entrée des scripts Lua (`player`) et du programme C# (`controller`).
 
-Le tableau de bord poss�de deux vues :
+Le tableau de bord possède deux vues :
 
-- **Players** : une carte par script Lua connect� ;
-- **Admin C#** : �tat, version, machine, derni�re activit� et nombre de requ�tes en attente.
+- **Players** : une carte par script Lua connecté ;
+- **Admin C#** : état, version, machine, dernière activité et nombre de requêtes en attente.
 
 ## Variables Render
 
 | Variable | Utilisation |
 |---|---|
 | `SECRET_MDP` | Mot de passe de `/admin`. |
-| `RELAY_PLAYER_TOKEN` | Secret partag� par les loaders Lua, 32 caract�res minimum. |
-| `RELAY_CONTROLLER_TOKEN` | Secret r�serv� au programme C#, diff�rent du token Lua. |
+| `RELAY_PLAYER_TOKEN` | Secret partagé par les loaders Lua, 32 caractères minimum. |
+| `RELAY_CONTROLLER_TOKEN` | Secret réservé au programme C#, différent du token Lua. |
 | `PORT` | Fourni automatiquement par Render. |
 
-G�n�rer les secrets avec un gestionnaire de mots de passe ou `openssl rand -base64 48`. Ne jamais les ajouter � Git.
+Générer les secrets avec un gestionnaire de mots de passe ou `openssl rand -base64 48`. Ne jamais les ajouter à Git.
 
 ## Authentification WebSocket
 
-Le premier message envoy� sur `/relay/ws` doit �tre un objet d'authentification.
+Le premier message envoyé sur `/relay/ws` doit être un objet d’authentification.
 
 ### Script Lua
 
@@ -49,7 +49,7 @@ Le premier message envoy� sur `/relay/ws` doit �tre un objet d'authentificat
 }
 ```
 
-Le serveur r�pond avec un `id` de connexion. Cet identifiant sert de cible au programme C#.
+Le serveur répond avec un `id` de connexion. Cet identifiant sert de cible au programme C#.
 
 ### Programme C#
 
@@ -66,11 +66,11 @@ Le serveur r�pond avec un `id` de connexion. Cet identifiant sert de cible au 
 }
 ```
 
-Une seule connexion C# est autoris�e. Plusieurs scripts Lua peuvent rester connect�s simultan�ment.
+Une seule connexion C# est autorisée. Plusieurs scripts Lua peuvent rester connectés simultanément.
 
 ## Routage JSON-RPC
 
-Avec un seul Player, `target` est facultatif. Avec plusieurs Players, le programme C# doit ajouter l'identifiant de connexion re�u dans l'�tat du relais :
+Avec un seul Player, `target` est facultatif. Avec plusieurs Players, le programme C# doit ajouter l’identifiant de connexion reçu dans l’état du relais :
 
 ```json
 {
@@ -82,9 +82,9 @@ Avec un seul Player, `target` est facultatif. Avec plusieurs Players, le program
 }
 ```
 
-Le relais retire `target` avant l'envoi au Lua. La r�ponse retourn�e au C# conserve son identifiant original et ajoute `source` pour identifier le Player.
+Le relais retire `target` avant l’envoi au Lua. La réponse retournée au C# conserve son identifiant original et ajoute `source` pour identifier le Player.
 
-## D�veloppement
+## Développement
 
 ```bash
 npm ci
@@ -92,4 +92,3 @@ npm run check
 npm test
 npm start
 ```
-
