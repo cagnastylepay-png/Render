@@ -6,17 +6,17 @@ const playersEmpty = $("#players-empty");
 const liveStatus = $("#live-status");
 let reconnectDelay = 1000;
 
-function value(input, fallback = "-") {
+function value(input, fallback = "—") {
   return input == null || input === "" ? fallback : String(input);
 }
 
 function dateTime(input) {
-  if (!input) return "-";
+  if (!input) return "—";
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "medium" }).format(new Date(input));
 }
 
 function duration(input) {
-  if (!input) return "-";
+  if (!input) return "—";
   const seconds = Math.max(0, Math.floor((Date.now() - input) / 1000));
   if (seconds < 60) return `${seconds} s`;
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min`;
@@ -47,7 +47,7 @@ function playerCard(player) {
   const names = node("div", "player-name");
   names.append(node("h3", "", value(player.displayName || player.username, "Joueur inconnu")));
   names.append(node("p", "", player.username ? `@${player.username}` : player.clientId));
-  head.append(names, node("span", "badge", "Connect�"));
+  head.append(names, node("span", "badge", "Connecté"));
   const details = node("div", "meta");
   details.append(
     meta("User ID", player.userId),
@@ -55,9 +55,9 @@ function playerCard(player) {
     meta("Place ID", player.placeId),
     meta("Version du script", player.scriptVersion),
     meta("Session", player.clientId, player.clientId),
-    meta("Requ�tes", player.requests ?? 0),
-    meta("Connect� depuis", duration(player.connectedAt)),
-    meta("Derni�re activit�", dateTime(player.lastSeenAt))
+    meta("Requêtes", player.requests ?? 0),
+    meta("Connecté depuis", duration(player.connectedAt)),
+    meta("Dernière activité", dateTime(player.lastSeenAt))
   );
   card.append(head, details);
   return card;
@@ -65,7 +65,7 @@ function playerCard(player) {
 
 function render(state) {
   $("#player-count").textContent = String(state.players.length);
-  $("#updated-at").textContent = `Mis � jour ${new Intl.DateTimeFormat("fr-FR", { timeStyle: "medium" }).format(new Date(state.generatedAt))}`;
+  $("#updated-at").textContent = `Mis à jour ${new Intl.DateTimeFormat("fr-FR", { timeStyle: "medium" }).format(new Date(state.generatedAt))}`;
   playersGrid.replaceChildren(...state.players.map(playerCard));
   playersEmpty.hidden = state.players.length > 0;
   playersGrid.hidden = state.players.length === 0;
@@ -75,12 +75,12 @@ function render(state) {
   $("#controller-dot").classList.toggle("offline", !connected);
   $("#controller-card").classList.toggle("offline-card", !connected);
   $("#controller-status").classList.toggle("offline", !connected);
-  $("#controller-status").textContent = connected ? "Connect�" : "Hors ligne";
-  $("#controller-name").textContent = connected ? value(controller.name, "Client C#") : "D�connect�";
-  $("#controller-version").textContent = connected ? value(controller.version) : "-";
-  $("#controller-machine").textContent = connected ? value(controller.machine) : "-";
-  $("#controller-since").textContent = connected ? duration(controller.connectedAt) : "-";
-  $("#controller-seen").textContent = connected ? dateTime(controller.lastSeenAt) : "-";
+  $("#controller-status").textContent = connected ? "Connecté" : "Hors ligne";
+  $("#controller-name").textContent = connected ? value(controller.name, "Client C#") : "Déconnecté";
+  $("#controller-version").textContent = connected ? value(controller.version) : "—";
+  $("#controller-machine").textContent = connected ? value(controller.machine) : "—";
+  $("#controller-since").textContent = connected ? duration(controller.connectedAt) : "—";
+  $("#controller-seen").textContent = connected ? dateTime(controller.lastSeenAt) : "—";
   $("#pending-count").textContent = String(state.pendingRequests || 0);
 }
 
@@ -90,7 +90,7 @@ function connect() {
   ws.addEventListener("open", () => {
     reconnectDelay = 1000;
     liveStatus.classList.remove("offline");
-    liveStatus.lastChild.textContent = " Temps r�el";
+    liveStatus.lastChild.textContent = " Temps réel";
   });
   ws.addEventListener("message", event => {
     try {
@@ -100,7 +100,7 @@ function connect() {
   });
   ws.addEventListener("close", event => {
     liveStatus.classList.add("offline");
-    liveStatus.lastChild.textContent = event.code === 1008 || event.code === 4403 ? " Session expir�e" : " Reconnexion.";
+    liveStatus.lastChild.textContent = event.code === 1008 || event.code === 4403 ? " Session expirée" : " Reconnexion…";
     if (event.code === 1008 || event.code === 4403) {
       location.reload();
       return;
@@ -124,4 +124,3 @@ for (const tab of document.querySelectorAll(".tab")) {
 }
 
 connect();
-
